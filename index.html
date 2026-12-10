@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KENTO ACADEMY</title>
-  <meta name="description" content="KENTO ACADEMY โปรเจคโรลเพลย์มายคราฟ เนื้อเรื่อง กลุ่ม ยศ วิธีเข้าเล่น และกฎของเซิร์ฟ">
-  <meta property="og:title" content="KENTO ACADEMY">
-  <meta property="og:description" content="โปรเจคโรลเพลย์มายคราฟ เนื้อเรื่อง กลุ่ม ยศ วิธีเข้าเล่น และกฎ">
+  <title>สมัครเข้าโปรเจค KENTO ACADEMY</title>
+  <meta name="description" content="กรอกใบสมัครเข้าโปรเจคโรลเพลย์ KENTO ACADEMY รอทีมงานอนุมัติแล้วรับยศนักแสดงในดิสคอร์ด">
+  <meta property="og:title" content="สมัครเข้าโปรเจค KENTO ACADEMY">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,108 +13,133 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="#">🏫 KENTO ACADEMY</a>
-    <nav aria-label="เมนู">
-      <a href="#story">เนื้อเรื่อง</a><a href="#groups">กลุ่ม</a><a href="#roles">ยศ</a>
-      <a href="#play">เข้าเล่น</a><a href="#rules">กฎ</a><a href="#discord">ดิสคอร์ด</a>
-    </nav>
-  </header>
-
   <main>
-    <section class="hero">
+    <header class="hero">
       <p class="kicker">₊˚⊹ Minecraft Roleplay Project ⊹˚₊</p>
       <h1>KENTO ACADEMY</h1>
-      <p class="tag" id="tagline"></p>
-      <div class="cta">
-        <a class="btn primary" id="join" hidden>💬 เข้าดิสคอร์ด</a>
-        <a class="btn" href="#play">🎮 วิธีเข้าเล่น</a>
+      <p class="tag">ใบสมัครเข้าโปรเจค ✦ ส่งแล้วรอทีมงานอนุมัติ ผ่านแล้วได้ยศ 🍓 นักแสดงในดิส</p>
+    </header>
+
+    <!-- 1) ยังไม่ล็อกอิน -->
+    <section class="card center" id="step-login" hidden>
+      <h2>👋 ล็อกอินด้วย Discord ก่อนนะ</h2>
+      <p>ทีมงานจะได้รู้ว่าใครสมัคร และบอทให้ยศถูกคน ต้องเข้าดิส KENTO ACADEMY ไว้ก่อนด้วย</p>
+      <button class="btn primary" id="login" type="button">💬 ล็อกอินด้วย Discord</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </section>
+
+    <!-- 2) ฟอร์ม -->
+    <form class="card" id="step-form" hidden novalidate>
+      <div class="who">
+        <img id="me-avatar" alt="" width="40" height="40">
+        <span>สมัครในชื่อ <b id="me-name"></b></span>
+        <button class="link" id="logout" type="button">ไม่ใช่ฉัน</button>
       </div>
-    </section>
 
-    <section id="story">
-      <h2>📖 เนื้อเรื่อง</h2>
-      <div class="card prose" id="story-text"></div>
-    </section>
-
-    <section id="groups">
-      <h2>⚔️ กลุ่ม</h2>
-      <p class="lead">แต่ละกลุ่มมีห้องคุยของตัวเองในดิส และ Leader มีห้องลับแยกอีกห้อง</p>
-      <div class="grid three" id="group-list"></div>
-    </section>
-
-    <section id="roles">
-      <h2>🌷 ยศในบ้านเรา</h2>
-      <div class="grid roles" id="role-list"></div>
-    </section>
-
-    <section id="play">
-      <h2>🎮 วิธีเข้าเล่น</h2>
-      <div class="grid two">
-        <div class="card">
-          <h3>📦 สิ่งที่ต้องมี</h3>
-          <dl class="facts" id="facts"></dl>
-        </div>
-        <div class="card">
-          <h3>🛠️ ขั้นตอน</h3>
-          <ol class="steps" id="steps"></ol>
-          <p class="tip" id="tip"></p>
-        </div>
+      <h2>🎮 ข้อมูลผู้เล่น</h2>
+      <div class="row">
+        <label>ชื่อในเกม (Minecraft)<input name="mc" maxlength="16" required autocomplete="off" placeholder="เช่น Kento_123"></label>
+        <label>อายุจริง<input name="age" inputmode="numeric" maxlength="3" required placeholder="เช่น 15"></label>
       </div>
-    </section>
+      <label>เคยเล่นโรลเพลย์มาก่อนไหม (ไม่ใส่ก็ได้)<input name="exp" maxlength="300" placeholder="เช่น เคยเล่นเซิร์ฟ ... มา 1 ปี / ยังไม่เคย"></label>
 
-    <section id="rules">
-      <h2>🚫 กฎ & ใบโทษ</h2>
-      <div class="grid two">
-        <div class="card">
-          <h3>ทำแบบนี้ = โดนใบ</h3>
-          <ul class="rules" id="rule-list"></ul>
-        </div>
-        <div>
-          <div class="cards" id="card-list"></div>
-          <p class="card appeal" id="appeal"></p>
-        </div>
+      <h2>🪪 ข้อมูลตัวละคร</h2>
+      <div class="row">
+        <label>ชื่อตัวละคร<input name="charName" maxlength="60" required placeholder="ชื่อ-นามสกุลตัวละคร"></label>
+        <label>อายุตัวละคร<input name="charAge" maxlength="20" required placeholder="เช่น 17"></label>
       </div>
-    </section>
+      <div class="row">
+        <label>มาจากที่ไหน<input name="from" maxlength="100" required placeholder="บ้านเกิด / เมือง / โรงเรียนเก่า"></label>
+        <label>กลุ่มที่อยากอยู่
+          <select name="group" required>
+            <option value="">— เลือกกลุ่ม —</option>
+            <option value="AKATSUKI">🌀 AKATSUKI</option>
+            <option value="KOKURYU">🐉 KOKURYU</option>
+            <option value="หมอ">🩺 หมอ</option>
+            <option value="ไม่มีกลุ่ม">🍡 ไม่มีกลุ่ม</option>
+          </select>
+        </label>
+      </div>
+      <label>นิสัย<textarea name="personality" maxlength="500" rows="2" required placeholder="เช่น ขี้อาย แต่ปกป้องเพื่อนสุดชีวิต"></textarea></label>
+      <label>📖 เนื้อเรื่องตัวละคร <small>(อย่างน้อย 50 ตัวอักษร · <span id="story-n">0</span>/2000)</small>
+        <textarea name="story" maxlength="2000" rows="8" required minlength="50" placeholder="ตัวละครเป็นใคร มีอดีตยังไง ทำไมถึงมาอยู่ KENTO ACADEMY อยากเป็นอะไรต่อไป"></textarea></label>
 
-    <section id="discord">
-      <h2>🗺️ ห้องในดิสคอร์ด</h2>
-      <div class="grid rooms" id="room-list"></div>
+      <details class="rules">
+        <summary>🚫 กฎของโปรเจค (กดอ่านก่อนนะ)</summary>
+        <ul>
+          <li>ห้ามด่าทอ บูลลี่ เหยียด หรือคุกคามคนอื่น</li>
+          <li>ห้ามป่วนเซิร์ฟ พังสิ่งก่อสร้าง หรือขโมยของในเกม</li>
+          <li>ห้ามใช้โปรแกรมโกง มอดช่วยเล่น หรือบั๊กเพื่อเอาเปรียบ</li>
+          <li>ห้ามขโมยตัวละคร สกิน งานวาด หรือเนื้อเรื่องของคนอื่น</li>
+          <li>ห้ามปล่อยข้อมูลลับของโปรเจคก่อนประกาศ</li>
+          <li>ห้ามเปิดเผยข้อมูลส่วนตัวคนอื่น หลอกลวง หรือโกงเงิน</li>
+        </ul>
+        <p>ทำผิด = ⚠️ ใบเหลือง (ตักเตือน) → 🩸 ใบแดง (Blacklist ชั่วคราว) → ☠️ ใบดำ (Blacklist ถาวร)</p>
+      </details>
+      <label class="check"><input type="checkbox" name="agree" required> อ่านและยอมรับกฎของโปรเจคแล้ว</label>
+
+      <p class="err" id="form-err" role="alert"></p>
+      <button class="btn wide" id="send" type="submit">📨 ส่งใบสมัคร</button>
+    </form>
+
+    <!-- 3) ส่งแล้ว -->
+    <section class="card center" id="step-done" hidden>
+      <div class="big">💌</div>
+      <h2>ส่งใบสมัครแล้ว!</h2>
+      <p>รอทีมงานตรวจสักพักนะ ผลจะส่งไปทาง <b>DM Discord</b> จากบอท<br>ผ่านแล้วได้ยศ 🍓 นักแสดง เห็นห้องโปรเจคทันที</p>
+      <p class="muted">อย่าลืมเปิดรับข้อความส่วนตัวจากสมาชิกในเซิร์ฟไว้ด้วยน้า</p>
     </section>
   </main>
 
-  <footer>✿ ขอให้สนุกกับ KENTO ACADEMY น้า ✿ · <a href="https://phuakphi.site">phuakphi.site</a></footer>
+  <footer>✿ KENTO ACADEMY ✦ <a href="https://phuakphi.site">phuakphi.site</a> ✿</footer>
 
-  <script src="data.js"></script>
   <script>
-    const K = window.KENTO, $ = (id) => document.getElementById(id);
-    // สร้าง element จากข้อความล้วน (ไม่ใช้ innerHTML กันข้อความในข้อมูลกลายเป็นโค้ด)
-    const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-    const badge = (x) => el("div", { className: "card badge" },
-      el("span", { className: "dot", textContent: x.emoji, style: `--c:${x.color}` }),
-      el("div", {}, el("h3", { textContent: x.name, style: `color:${x.color}` }), el("p", { textContent: x.text })));
+    const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
+    const KEY = "ppSession", $ = (id) => document.getElementById(id);
+    const show = (step) => ["login", "form", "done"].forEach((s) => ($("step-" + s).hidden = s !== step));
+    const authed = () => ({ Authorization: "Bearer " + localStorage.getItem(KEY) });
+    const toLogin = (msg = "") => { localStorage.removeItem(KEY); $("login-err").textContent = msg; show("login"); };
 
-    $("tagline").textContent = K.tagline;
-    if (K.discord) Object.assign($("join"), { href: K.discord, hidden: false, target: "_blank", rel: "noopener" });
-    $("story-text").append(...K.story.map((p) => el("p", { textContent: p })));
-    $("group-list").append(...K.groups.map((g) => el("div", { className: "card group", style: `--c:${g.color}` },
-      el("div", { className: "emblem", textContent: g.emoji }), el("h3", { textContent: g.name }),
-      el("p", { textContent: g.text }), el("small", { textContent: `👑 Leader ${g.name}` }))));
-    $("role-list").append(...K.roles.map(badge));
+    // กลับมาจาก Discord: API ส่ง session มาหลัง # แล้วลบออกจากแถบที่อยู่ทันที
+    const m = location.hash.match(/^#login(-error)?=([^&]*)/);
+    if (m) {
+      history.replaceState(null, "", location.pathname + location.search);
+      if (m[1]) $("login-err").textContent = m[2] === "cancel" ? "ยกเลิกการล็อกอิน" : "ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+      else if (/^[0-9a-f]{64}$/.test(m[2])) localStorage.setItem(KEY, m[2]);
+    }
 
-    const i = K.install;
-    const link = (url, label) => url ? el("a", { href: url, textContent: label, target: "_blank", rel: "noopener" }) : el("span", { textContent: "(ดูในดิส)" });
-    [["🚀 รันเชอร์", link(i.launcher, "โหลด")], ["📦 มอดแพ็ก", link(i.modpack, "โหลด")], ["🎮 เวอร์ชัน", i.version], ["⚙️ ตัวโหลดมอด", i.loader],
-      ["🔌 IP เซิร์ฟ", i.ip ? el("code", { textContent: i.ip }) : "(ดูในดิส)"]]
-      .forEach(([k, v]) => $("facts").append(el("dt", { textContent: k }), el("dd", {}, v)));
-    $("steps").append(...i.steps.map((s) => el("li", { textContent: s })));
-    $("tip").textContent = "💡 " + i.tip;
+    $("login").onclick = () => { location.href = API + "/auth/login?return=" + encodeURIComponent(location.origin + location.pathname); };
+    $("logout").onclick = () => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
 
-    $("rule-list").append(...K.rules.map(([e, t]) => el("li", {}, el("span", { textContent: e }), " " + t)));
-    $("card-list").append(...K.cards.map((c) => el("div", { className: "penalty", style: `--c:${c.color}` },
-      el("div", { className: "chip", textContent: c.emoji }), el("div", {}, el("h3", { textContent: c.name }), el("p", { textContent: c.text })))));
-    $("appeal").textContent = "💌 " + K.appeal;
-    $("room-list").append(...K.rooms.map(([n, t]) => el("div", { className: "card room" }, el("h3", { textContent: n }), el("p", { textContent: t }))));
+    if (!localStorage.getItem(KEY)) show("login");
+    else fetch(API + "/auth/me", { headers: authed() })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; show("form"); })
+      .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
+
+    const form = $("step-form");
+    form.story.oninput = () => ($("story-n").textContent = form.story.value.trim().length);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      $("form-err").textContent = "";
+      const bad = [...form.elements].find((el) => el.willValidate && !el.checkValidity());
+      if (bad) {
+        bad.focus();
+        return ($("form-err").textContent = bad.type === "checkbox" ? "ต้องกดยอมรับกฎก่อนนะ"
+          : bad.name === "story" && bad.value ? "เนื้อเรื่องตัวละครต้องยาวอย่างน้อย 50 ตัวอักษร" : "กรอกช่องนี้ให้ครบก่อนนะ");
+      }
+      const body = Object.fromEntries(new FormData(form));
+      body.agree = form.agree.checked;
+      $("send").disabled = true; $("send").textContent = "⏳ กำลังส่ง…";
+      try {
+        const r = await fetch(API + "/kento/apply", { method: "POST", headers: { ...authed(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) return show("done");
+        if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
+        $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
+      } catch { $("form-err").textContent = "❌ เชื่อมต่อไม่ได้ ลองใหม่อีกทีนะ"; }
+      $("send").disabled = false; $("send").textContent = "📨 ส่งใบสมัคร";
+    };
   </script>
 </body>
 </html>
