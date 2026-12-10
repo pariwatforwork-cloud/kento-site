@@ -1,63 +1,99 @@
+/* ธีมมายคราฟชุดเดียวกับ phuakphi.site: ท้องฟ้ากลางคืน + หน้าต่าง GUI เทา + ช่องกรอกแบบช่องไอเทม */
 :root {
-  --bg: #fff6fb; --ink: #3b2b45; --muted: #7a6a85; --line: #f1d9ea; --card: #fff;
-  --radius: 18px; --shadow: 0 6px 24px rgb(176 120 170 / 14%);
+  --grass: #5d9e34; --grass-dark: #3f7a1f; --stone: #727272; --stone-dark: #3e3e3e;
+  --gui: #c6c6c6; --gui-text: #373737;
+  --font: "Pixelify Sans", "Kanit", system-ui, sans-serif;
+  --px: 48px; /* 1 บล็อก = พื้นผิว 16px ขยาย 3 เท่า */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; color: var(--ink); font: 16px/1.7 "IBM Plex Sans Thai", system-ui, sans-serif;
-  background: radial-gradient(circle at 10% 0%, #ffe3f2 0, transparent 40%),
-              radial-gradient(circle at 90% 20%, #ece2ff 0, transparent 35%), var(--bg);
+  margin: 0; display: flex; flex-direction: column; min-height: 100vh;
+  font: 17px/1.6 var(--font); color: #fff;
+  background: url(textures/stars.svg) 0 0/192px, linear-gradient(#070b24, #142257 55%, #2b3f78) fixed;
+  background-attachment: fixed;
 }
-h1, h2, .btn { font-family: "Mitr", sans-serif; font-weight: 600; }
-h2 { font-size: 1.2rem; margin: 22px 0 10px; }
-a { color: #c4448a; }
-main { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+/* พระจันทร์เหลี่ยม */
+body::before {
+  content: ""; position: fixed; z-index: -1; top: 70px; right: 8%; width: 72px; height: 72px;
+  background: #e9ecd6; box-shadow: inset -12px -12px 0 #c9ccb4, inset 12px 12px 0 #f7f8ea, 0 0 0 6px #ffffff14;
+}
+main { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 16px 32px; }
+a { color: #ffeb3b; }
 
-.hero { text-align: center; padding: 48px 0 24px; }
-.kicker { color: var(--muted); margin: 0; }
+/* หัวเว็บ = หน้าเมนูเกม: ชื่อใหญ่ + ข้อความเหลืองเอียงเด้ง ๆ */
+.hero { position: relative; text-align: center; padding: 56px 0 28px; }
 .hero h1 {
-  font-size: clamp(2.4rem, 9vw, 4rem); line-height: 1.1; margin: 4px 0 10px;
-  background: linear-gradient(90deg, #ff6fae, #b48cff 55%, #5fd1b8); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin: 0; font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: 1; letter-spacing: .04em; font-weight: 700;
+  color: #e0e0e0; text-shadow: 4px 4px 0 #3f3f3f, 0 0 0 #000;
+  -webkit-text-stroke: 2px #222; paint-order: stroke fill;
 }
-.tag { margin: 0; }
+.kicker { margin: 0 0 10px; color: #c6c6c6; text-shadow: 2px 2px 0 #000; }
+.tag {
+  display: inline-block; margin: 14px 0 0; color: #ffff55; text-shadow: 2px 2px 0 #3f3f15; font-weight: 700;
+  transform: rotate(-4deg); animation: splash .6s ease-in-out infinite alternate;
+}
+@keyframes splash { to { transform: rotate(-4deg) scale(1.05); } }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+/* หน้าต่าง GUI: กรอบนูน ขาวบนซ้าย เทาเข้มล่างขวา */
+.card {
+  background: var(--gui); color: var(--gui-text); padding: 20px 22px;
+  border: 4px solid; border-color: #fff #555 #555 #fff; outline: 3px solid #111; box-shadow: 8px 8px 0 #0009;
+}
+.card h2 { margin: 22px 0 10px; font-size: 1.3rem; color: var(--gui-text); }
+.card > h2:first-of-type, .center h2 { margin-top: 4px; }
 .center { text-align: center; }
-.center h2 { margin-top: 4px; }
 .big { font-size: 3rem; }
-.muted { color: var(--muted); font-size: .92rem; }
+.muted { color: #555; font-size: .92rem; }
 
-.who { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
-.who img { border-radius: 50%; }
-.link { margin-left: auto; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; }
+.who { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 3px solid #8b8b8b; }
+.who img { border: 3px solid #111; image-rendering: pixelated; background: var(--stone); }
+.link { margin-left: auto; background: none; border: 0; color: #3f4fa0; text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; }
 
-label { display: block; margin-bottom: 14px; font-weight: 600; }
-label small { font-weight: 400; color: var(--muted); }
+label { display: block; margin-bottom: 14px; font-weight: 700; }
+label small { font-weight: 400; color: #555; }
+/* ช่องกรอก = ช่องไอเทม (มืดบนซ้าย สว่างล่างขวา) */
 input, select, textarea {
-  display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; font-weight: 400; color: var(--ink);
-  border: 2px solid var(--line); border-radius: 12px; background: #fffafd;
+  display: block; width: 100%; margin-top: 4px; padding: 9px 11px;
+  font: 16px/1.5 "Kanit", system-ui, sans-serif; color: #fff;
+  background: #111; border: 3px solid; border-color: #373737 #fff #fff #373737; border-radius: 0;
 }
+input::placeholder, textarea::placeholder { color: #8a8a8a; }
+select option { background: #222; }
 textarea { resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #ff8fc7; box-shadow: 0 0 0 3px #ffe3f2; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #ffeb3b; outline-offset: 2px; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .check { display: flex; gap: 10px; align-items: center; font-weight: 400; }
-.check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #ff6fae; }
+.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--grass); }
 
-.rules { background: #fff3f8; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
-.rules summary { cursor: pointer; font-weight: 600; }
-.rules ul { margin: 8px 0; padding-left: 1.2em; }
-.rules p { margin: 0; font-size: .92rem; color: var(--muted); }
-
-.btn {
-  display: inline-block; padding: 12px 24px; border-radius: 999px; border: 0; cursor: pointer; font-size: 1rem;
-  background: linear-gradient(90deg, #ff8fc7, #c9a7ff); color: #fff; box-shadow: var(--shadow); transition: transform .15s;
+/* กฎ = กล่องหนังสือ (ลายไม้) */
+.rules {
+  margin-bottom: 14px; padding: 10px 14px; color: #fff; text-shadow: 1px 1px 0 #000;
+  background: url(textures/planks.svg) 0 0/var(--px); image-rendering: pixelated;
+  border: 3px solid #111; box-shadow: inset -3px -3px 0 #0005, inset 3px 3px 0 #fff3;
 }
-.btn:hover:not(:disabled), .btn:focus-visible { transform: translateY(-2px); }
-.btn:disabled { opacity: .6; cursor: wait; }
-.wide { width: 100%; }
-.err { color: #d1345b; min-height: 1.2em; margin: 8px 0; }
+.rules summary { cursor: pointer; font-weight: 700; }
+.rules ul { margin: 8px 0; padding-left: 1.3em; font-family: "Kanit", system-ui, sans-serif; }
+.rules p { margin: 0; font-size: .92rem; }
 
-footer { text-align: center; color: var(--muted); padding: 40px 16px 28px; }
-@media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+/* ปุ่มเขียวลายหิน กดแล้วยุบ */
+.btn {
+  display: inline-block; padding: 10px 22px; cursor: pointer; font: 700 1.1rem var(--font); color: #fff;
+  background: var(--grass) url(textures/stone.svg) 0 0/32px; background-blend-mode: soft-light; image-rendering: pixelated;
+  border: 3px solid #111; box-shadow: inset -3px -4px 0 var(--grass-dark), inset 3px 3px 0 #8fce5f;
+  text-shadow: 2px 2px 0 #000c; transition: transform .08s ease-out;
+}
+.btn:hover:not(:disabled) { background-color: #7b8fd6; box-shadow: inset -3px -4px 0 #4a5ba0, inset 3px 3px 0 #a9b8f0; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 3px 3px 0 #0006, inset -3px -3px 0 #fff3; }
+.btn:disabled { filter: grayscale(.8); cursor: wait; }
+.wide { width: 100%; }
+.err { color: #a00000; font-weight: 700; min-height: 1.2em; margin: 8px 0; }
+
+/* ท้ายเว็บ = พื้นหญ้าบนดิน */
+footer {
+  padding: 30px 16px 18px; text-align: center; color: #fff; text-shadow: 2px 2px 0 #000;
+  background: url(textures/grass-strip.svg) 0 0/var(--px) 18px repeat-x, url(textures/dirt.svg) 0 0/var(--px);
+  image-rendering: pixelated; border-top: 4px solid #111;
+}
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } body::before { width: 48px; height: 48px; top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .tag { animation: none; } .btn { transition: none; } }
