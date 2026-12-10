@@ -29,6 +29,7 @@ a { color: #ffeb3b; }
   color: #e0e0e0; text-shadow: 4px 4px 0 #3f3f3f, 0 0 0 #000;
   -webkit-text-stroke: 2px #222; paint-order: stroke fill;
 }
+.hero .logo { display: block; width: min(100%, 520px); height: auto; margin: 0 auto; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 14px #ffffff55) drop-shadow(5px 6px 0 #0008); }
 .kicker { margin: 0 0 10px; color: #c6c6c6; text-shadow: 2px 2px 0 #000; }
 
 /* หน้าต่าง GUI: กรอบนูน ขาวบนซ้าย เทาเข้มล่างขวา */
