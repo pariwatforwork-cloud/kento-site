@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KENTO ACADEMY</title>
+  <meta name="description" content="KENTO ACADEMY โปรเจคโรลเพลย์มายคราฟ เนื้อเรื่อง กลุ่ม ยศ วิธีเข้าเล่น และกฎของเซิร์ฟ">
+  <meta property="og:title" content="KENTO ACADEMY">
+  <meta property="og:description" content="โปรเจคโรลเพลย์มายคราฟ เนื้อเรื่อง กลุ่ม ยศ วิธีเข้าเล่น และกฎ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#">🏫 KENTO ACADEMY</a>
+    <nav aria-label="เมนู">
+      <a href="#story">เนื้อเรื่อง</a><a href="#groups">กลุ่ม</a><a href="#roles">ยศ</a>
+      <a href="#play">เข้าเล่น</a><a href="#rules">กฎ</a><a href="#discord">ดิสคอร์ด</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">₊˚⊹ Minecraft Roleplay Project ⊹˚₊</p>
+      <h1>KENTO ACADEMY</h1>
+      <p class="tag" id="tagline"></p>
+      <div class="cta">
+        <a class="btn primary" id="join" hidden>💬 เข้าดิสคอร์ด</a>
+        <a class="btn" href="#play">🎮 วิธีเข้าเล่น</a>
+      </div>
+    </section>
+
+    <section id="story">
+      <h2>📖 เนื้อเรื่อง</h2>
+      <div class="card prose" id="story-text"></div>
+    </section>
+
+    <section id="groups">
+      <h2>⚔️ กลุ่ม</h2>
+      <p class="lead">แต่ละกลุ่มมีห้องคุยของตัวเองในดิส และ Leader มีห้องลับแยกอีกห้อง</p>
+      <div class="grid three" id="group-list"></div>
+    </section>
+
+    <section id="roles">
+      <h2>🌷 ยศในบ้านเรา</h2>
+      <div class="grid roles" id="role-list"></div>
+    </section>
+
+    <section id="play">
+      <h2>🎮 วิธีเข้าเล่น</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>📦 สิ่งที่ต้องมี</h3>
+          <dl class="facts" id="facts"></dl>
+        </div>
+        <div class="card">
+          <h3>🛠️ ขั้นตอน</h3>
+          <ol class="steps" id="steps"></ol>
+          <p class="tip" id="tip"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2>🚫 กฎ & ใบโทษ</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>ทำแบบนี้ = โดนใบ</h3>
+          <ul class="rules" id="rule-list"></ul>
+        </div>
+        <div>
+          <div class="cards" id="card-list"></div>
+          <p class="card appeal" id="appeal"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="discord">
+      <h2>🗺️ ห้องในดิสคอร์ด</h2>
+      <div class="grid rooms" id="room-list"></div>
+    </section>
+  </main>
+
+  <footer>✿ ขอให้สนุกกับ KENTO ACADEMY น้า ✿ · <a href="https://phuakphi.site">phuakphi.site</a></footer>
+
+  <script src="data.js"></script>
+  <script>
+    const K = window.KENTO, $ = (id) => document.getElementById(id);
+    // สร้าง element จากข้อความล้วน (ไม่ใช้ innerHTML กันข้อความในข้อมูลกลายเป็นโค้ด)
+    const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+    const badge = (x) => el("div", { className: "card badge" },
+      el("span", { className: "dot", textContent: x.emoji, style: `--c:${x.color}` }),
+      el("div", {}, el("h3", { textContent: x.name, style: `color:${x.color}` }), el("p", { textContent: x.text })));
+
+    $("tagline").textContent = K.tagline;
+    if (K.discord) Object.assign($("join"), { href: K.discord, hidden: false, target: "_blank", rel: "noopener" });
+    $("story-text").append(...K.story.map((p) => el("p", { textContent: p })));
+    $("group-list").append(...K.groups.map((g) => el("div", { className: "card group", style: `--c:${g.color}` },
+      el("div", { className: "emblem", textContent: g.emoji }), el("h3", { textContent: g.name }),
+      el("p", { textContent: g.text }), el("small", { textContent: `👑 Leader ${g.name}` }))));
+    $("role-list").append(...K.roles.map(badge));
+
+    const i = K.install;
+    const link = (url, label) => url ? el("a", { href: url, textContent: label, target: "_blank", rel: "noopener" }) : el("span", { textContent: "(ดูในดิส)" });
+    [["🚀 รันเชอร์", link(i.launcher, "โหลด")], ["📦 มอดแพ็ก", link(i.modpack, "โหลด")], ["🎮 เวอร์ชัน", i.version], ["⚙️ ตัวโหลดมอด", i.loader],
+      ["🔌 IP เซิร์ฟ", i.ip ? el("code", { textContent: i.ip }) : "(ดูในดิส)"]]
+      .forEach(([k, v]) => $("facts").append(el("dt", { textContent: k }), el("dd", {}, v)));
+    $("steps").append(...i.steps.map((s) => el("li", { textContent: s })));
+    $("tip").textContent = "💡 " + i.tip;
+
+    $("rule-list").append(...K.rules.map(([e, t]) => el("li", {}, el("span", { textContent: e }), " " + t)));
+    $("card-list").append(...K.cards.map((c) => el("div", { className: "penalty", style: `--c:${c.color}` },
+      el("div", { className: "chip", textContent: c.emoji }), el("div", {}, el("h3", { textContent: c.name }), el("p", { textContent: c.text })))));
+    $("appeal").textContent = "💌 " + K.appeal;
+    $("room-list").append(...K.rooms.map(([n, t]) => el("div", { className: "card room" }, el("h3", { textContent: n }), el("p", { textContent: t }))));
+  </script>
+</body>
+</html>
