@@ -111,3 +111,28 @@ input.bad, select.bad, textarea.bad { border-color: #ff3b3b; box-shadow: 0 0 0 3
 .lore p:last-child { margin-bottom: 0; }
 .lore b { color: #ffff55; }
 .lore .die { color: #ff5555; }
+
+/* ===== หลังบ้านทีมงาน (admin.html) ===== */
+.admin main { max-width: 960px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.stat { padding: 6px 12px; background: #8b8b8b; color: #fff; text-shadow: 1px 1px 0 #000; border: 3px solid #111; font-weight: 700; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tab { padding: 6px 10px; cursor: pointer; font: 700 .95rem var(--font); color: var(--gui-text); background: #dbdbdb; border: 3px solid; border-color: #fff #555 #555 #fff; }
+.tab.on { background: var(--grass); color: #fff; text-shadow: 1px 1px 0 #000; border-color: #111; }
+.app { margin-bottom: 8px; background: #dbdbdb; border: 3px solid #111; }
+.app summary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; flex-wrap: wrap; }
+.app summary img { border: 2px solid #111; }
+.app .t { flex: 1; min-width: 160px; font-family: "Kanit", system-ui, sans-serif; }
+.badge { padding: 2px 8px; border: 2px solid #111; font-weight: 700; font-size: .9rem; background: #fff; }
+.s-pending { background: #ffe08a; } .s-call { background: #9fd3ff; } .s-ok { background: #9be89b; } .s-no { background: #ffa3a3; } .s-gone { background: #ccc; }
+.when { color: #555; font-size: .85rem; }
+.app .body { padding: 4px 14px 14px; border-top: 3px solid #8b8b8b; font-family: "Kanit", system-ui, sans-serif; }
+.grid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0; }
+.grid dt { font-weight: 600; } .grid dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app h4 { margin: 10px 0 4px; }
+.story { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; padding: 8px 10px; border: 2px solid #8b8b8b; }
+.note { margin: 6px 0; padding: 6px 10px; background: #e3f2ff; border-left: 4px solid #3f7fd0; white-space: pre-wrap; }
+.note.no { background: #ffe6e6; border-left-color: #d10000; }
+.app .bad { color: #b00000; }
+.app .btn { margin-top: 8px; font-size: 1rem; text-decoration: none; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .grid dt { margin-top: 6px; } }

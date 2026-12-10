@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>หลังบ้าน KENTO ACADEMY</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+  <main>
+    <header class="hero">
+      <p class="kicker">₊˚⊹ หลังบ้านทีมงาน ⊹˚₊</p>
+      <h1>KENTO ACADEMY</h1>
+    </header>
+
+    <section class="card center" id="step-login" hidden>
+      <h2>🛠️ หลังบ้านทีมงาน</h2>
+      <p>ล็อกอินด้วยบัญชี Discord ที่มียศ <b>หัวหน้าโปรเจค</b> หรือ <b>ทีมงาน</b> ในดิส KENTO ACADEMY</p>
+      <button class="btn primary" id="login" type="button">💬 ล็อกอินด้วย Discord</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </section>
+
+    <section class="card center" id="step-denied" hidden>
+      <div class="big">🔒</div>
+      <h2>หน้านี้สำหรับทีมงานเท่านั้น</h2>
+      <p id="denied-msg">บัญชีนี้ไม่มียศทีมงานในดิส KENTO ACADEMY</p>
+      <button class="link" id="logout2" type="button">ออกจากระบบ / เปลี่ยนบัญชี</button>
+    </section>
+
+    <section class="card" id="step-list" hidden>
+      <div class="who">
+        <img id="me-avatar" alt="" width="36" height="36">
+        <span>ทีมงาน: <b id="me-name"></b></span>
+        <button class="link" id="reload" type="button">🔄 รีเฟรช</button>
+        <button class="link" id="logout" type="button" style="margin-left:0">ออกจากระบบ</button>
+      </div>
+
+      <div class="stats" id="slots"></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="row">
+        <input id="q" type="search" placeholder="🔎 ค้นหา ชื่อในเกม / ตัวละคร / Discord">
+        <select id="grp"><option value="">ทุกกลุ่ม</option><option>AKATSUKI</option><option>KOKURYU</option></select>
+      </div>
+      <p class="muted">ตัดสินใบสมัคร (📞 เรียกสัมภาษณ์ / ✅ ผ่าน / ❌ ไม่ผ่าน) กดปุ่มที่การ์ดในห้อง 📥・ใบสมัคร ในดิส · กด "เปิดการ์ดในดิส" ได้เลย</p>
+      <p class="err" id="list-err" role="alert"></p>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer>✿ KENTO ACADEMY ✦ <a href="./">หน้าสมัคร</a> ✿</footer>
+
+  <script>
+    const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
+    const KEY = "ppSession", $ = (id) => document.getElementById(id);
+    const show = (step) => ["login", "denied", "list"].forEach((s) => ($("step-" + s).hidden = s !== step));
+    const authed = () => ({ Authorization: "Bearer " + localStorage.getItem(KEY) });
+    const toLogin = (msg = "") => { localStorage.removeItem(KEY); $("login-err").textContent = msg; show("login"); };
+    // สร้าง element แบบปลอดภัย (ข้อความจากคนสมัครเป็น textContent เสมอ ไม่ใช่ HTML)
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    const m = location.hash.match(/^#login(-error)?=([^&]*)/);
+    if (m) {
+      history.replaceState(null, "", location.pathname + location.search);
+      if (m[1]) $("login-err").textContent = m[2] === "cancel" ? "ยกเลิกการล็อกอิน" : "ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+      else if (/^[0-9a-f]{64}$/.test(m[2])) localStorage.setItem(KEY, m[2]);
+    }
+    $("login").onclick = () => { location.href = API + "/auth/login?return=" + encodeURIComponent(location.origin + location.pathname); };
+    $("logout").onclick = $("logout2").onclick = () => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
+
+    const STATUS = { pending: ["⏳", "รอตรวจ"], call: ["📞", "รอสัมภาษณ์"], ok: ["✅", "ผ่าน"], no: ["❌", "ไม่ผ่าน"], gone: ["🗑️", "ลบการ์ดแล้ว"] };
+    const FIELDS = [["mc", "🎮 ชื่อในเกม"], ["age", "🎂 อายุจริง"], ["charName", "🪪 ชื่อตัวละคร"], ["charAge", "🎂 อายุตัวละคร"],
+      ["from", "🏠 มาจากที่ไหน"], ["group", "⚔️ กลุ่ม"], ["personality", "💭 นิสัย"], ["exp", "🎭 เคยเล่นโรลเพลย์"]];
+    const LABEL = Object.fromEntries([...FIELDS, ["story", "📖 เนื้อเรื่องตัวละคร"]]);
+    let apps = [], tab = "pending";
+
+    function render() {
+      const q = $("q").value.trim().toLowerCase(), grp = $("grp").value;
+      const tabs = $("tabs"); tabs.replaceChildren();
+      for (const [k, [icon, name]] of [["all", ["📋", "ทั้งหมด"]], ...Object.entries(STATUS)]) {
+        const n = k === "all" ? apps.length : apps.filter((a) => a.status === k).length;
+        const b = el("button", "tab" + (tab === k ? " on" : ""), `${icon} ${name} (${n})`);
+        b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", tab === k);
+        b.onclick = () => { tab = k; render(); };
+        tabs.append(b);
+      }
+      const shown = apps.filter((a) => (tab === "all" || a.status === tab) && (!grp || a.data.group === grp) &&
+        (!q || [a.data.mc, a.data.charName, a.name].some((v) => String(v ?? "").toLowerCase().includes(q))));
+      const list = $("list"); list.replaceChildren();
+      if (!shown.length) list.append(el("p", "muted center", "ไม่มีใบสมัครในหมวดนี้"));
+      for (const a of shown) {
+        const [icon, name] = STATUS[a.status] ?? ["❔", a.status];
+        const d = el("details", "app");
+        const s = el("summary");
+        if (a.avatar) { const img = el("img"); img.src = a.avatar; img.alt = ""; img.width = img.height = 32; s.append(img); }
+        const t = el("span", "t"); t.append(el("b", null, a.data.charName), ` (${a.data.mc}) · ${a.data.group}`); s.append(t);
+        s.append(el("span", "badge s-" + a.status, `${icon} ${name}`), el("span", "when", new Date(a.at).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })));
+        d.append(s);
+        const body = el("div", "body");
+        body.append(el("p", "muted", `Discord: ${a.name || "-"} · ID ${a.uid}`));
+        const grid = el("dl", "grid");
+        for (const [k, label] of FIELDS) grid.append(el("dt", null, label), el("dd", a.feedback?.[k] ? "bad" : null, a.data[k] || "-"));
+        body.append(grid, el("h4", a.feedback?.story ? "bad" : null, LABEL.story), el("p", "story", a.data.story));
+        if (a.call) body.append(el("p", "note", "📞 นัดสัมภาษณ์: " + a.call));
+        if (a.note) body.append(el("p", "note no", "❌ เหตุผล: " + a.note));
+        for (const [k, v] of Object.entries(a.feedback ?? {})) body.append(el("p", "note no", `✏️ ต้องแก้ ${LABEL[k] ?? k}: ${v}`));
+        if (a.link) { const l = el("a", "btn", "🔗 เปิดการ์ดในดิส"); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; body.append(l); }
+        d.append(body);
+        list.append(d);
+      }
+    }
+    function showSlots(slots) {
+      const box = $("slots"); box.replaceChildren();
+      for (const [g, s] of Object.entries(slots ?? {})) box.append(el("div", "stat", `${g === "AKATSUKI" ? "🌀" : "🐉"} ${g}: เหลือ ${s.left}/${s.max} ที่`));
+    }
+    async function load() {
+      $("list-err").textContent = ""; $("reload").disabled = true;
+      try {
+        const r = await fetch(API + "/kento/admin", { headers: authed() });
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 401) return toLogin();
+        if (r.status === 403) { $("denied-msg").textContent = d.error ?? "บัญชีนี้ไม่มียศทีมงาน"; return show("denied"); }
+        if (!r.ok) throw new Error(d.error ?? r.status);
+        apps = d.apps; showSlots(d.slots); show("list"); render();
+      } catch (e) { $("list-err").textContent = "โหลดไม่สำเร็จ: " + e.message; show("list"); }
+      finally { $("reload").disabled = false; }
+    }
+    $("reload").onclick = load;
+    $("q").oninput = $("grp").onchange = render;
+
+    if (!localStorage.getItem(KEY)) show("login");
+    else fetch(API + "/auth/me", { headers: authed() })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; return load(); })
+      .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
+  </script>
+</body>
+</html>
