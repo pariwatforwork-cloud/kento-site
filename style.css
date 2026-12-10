@@ -102,3 +102,11 @@ footer {
 input.bad, select.bad, textarea.bad { border-color: #ff3b3b; box-shadow: 0 0 0 3px #ff3b3b66; }
 .fix { display: block; margin-top: 4px; color: #a00000; font-size: .92rem; white-space: pre-line; }
 .st-extra { display: block; margin-top: 10px; font-weight: 700; white-space: pre-line; }
+
+/* เนื้อเรื่องโลก = หนังสือลายไม้ ใต้หัวเว็บ */
+.lore { margin: 0 0 22px; padding: 16px 20px; border-width: 4px; box-shadow: 8px 8px 0 #0009, inset -3px -3px 0 #0005, inset 3px 3px 0 #fff3; }
+.lore h2 { margin: 0 0 8px; font-size: 1.3rem; color: #ffff55; }
+.lore p { margin: 0 0 10px; font-family: "Kanit", system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
+.lore p:last-child { margin-bottom: 0; }
+.lore b { color: #ffff55; }
+.lore .die { color: #ff5555; }
