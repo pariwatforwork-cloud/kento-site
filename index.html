@@ -33,6 +33,11 @@
         <span>สมัครในชื่อ <b id="me-name"></b></span>
         <button class="link" id="logout" type="button">ไม่ใช่ฉัน</button>
       </div>
+      <div class="fixbox" id="fixbox" hidden role="alert">
+        <b>❌ ใบสมัครครั้งก่อนยังไม่ผ่าน</b>
+        <p id="fix-note"></p>
+        <p>ข้อมูลเดิมยังอยู่ แก้ช่องที่ขึ้น<b>กรอบแดง</b>ตามที่ทีมงานบอก แล้วกดส่งใหม่ได้เลย</p>
+      </div>
 
       <h2>🎮 ข้อมูลผู้เล่น</h2>
       <div class="row">
@@ -94,9 +99,9 @@
 
     <!-- 3) ส่งแล้ว -->
     <section class="card center" id="step-done" hidden>
-      <div class="big">💌</div>
-      <h2>ส่งใบสมัครแล้ว!</h2>
-      <p>รอทีมงานตรวจใบสมัครสักพักนะ ถ้าผ่านรอบแรกจะได้ยศ <b>⏳ รอสัมภาษณ์</b> และบอทจะ <b>DM Discord</b> นัดวัน-เวลาสัมภาษณ์ในห้องเสียง 🗣️ เรียกตัวคุย</p>
+      <div class="big" id="st-icon">💌</div>
+      <h2 id="st-title">ส่งใบสมัครแล้ว!</h2>
+      <p id="st-body">รอทีมงานตรวจใบสมัครสักพักนะ ถ้าผ่านรอบแรกจะได้ยศ <b>⏳ รอสัมภาษณ์</b> และบอทจะ <b>DM Discord</b> นัดวัน-เวลาสัมภาษณ์ในห้องเสียง 🗣️ เรียกตัวคุย</p>
       <p class="muted">อย่าลืมเปิดรับข้อความส่วนตัวจากสมาชิกในเซิร์ฟไว้ด้วยน้า</p>
     </section>
   </main>
@@ -124,7 +129,7 @@
     if (!localStorage.getItem(KEY)) show("login");
     else fetch(API + "/auth/me", { headers: authed() })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; show("form"); loadSlots(); })
+      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; return loadMine(); })
       .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
 
     const form = $("step-form");
@@ -139,6 +144,43 @@
       }
     };
     const loadSlots = () => fetch(API + "/kento/slots").then((r) => r.ok && r.json()).then(showSlots).catch(() => {});
+
+    // ใบสมัครล่าสุด: รอตรวจ / เรียกสัมภาษณ์ / ผ่าน = โชว์สถานะ, ไม่ผ่าน = เติมฟอร์มเดิม + กรอบแดงช่องที่ต้องแก้
+    const STATUS = {
+      pending: ["⏳", "ใบสมัครรอทีมงานตรวจอยู่", "ส่งไปแล้ว รอสักพักนะ ผลจะส่งไปทาง DM Discord จากบอท"],
+      call: ["📞", "ได้รับเรียกสัมภาษณ์แล้ว!", "เข้าห้องเสียง 🗣️ เรียกตัวคุย ในดิสตามวัน-เวลานัด (ดูใน DM จากบอทด้วยนะ)"],
+      ok: ["🎉", "สัมภาษณ์ผ่านแล้ว!", "ยินดีต้อนรับเข้าโปรเจค KENTO ACADEMY เข้าไปดูห้องโปรเจคในดิสได้เลย"],
+    };
+    const showStatus = (st, extra = "") => {
+      const [icon, title, body] = STATUS[st];
+      $("st-icon").textContent = icon; $("st-title").textContent = title; $("st-body").textContent = body;
+      if (extra) $("st-body").append(Object.assign(document.createElement("span"), { className: "st-extra", textContent: extra }));
+      show("done");
+    };
+    const fill = (data, feedback = {}) => {
+      for (const [k, v] of Object.entries(data ?? {})) if (form.elements[k] && k !== "agree") form.elements[k].value = v;
+      form.story.oninput();
+      for (const [k, why] of Object.entries(feedback)) {
+        const el = form.elements[k];
+        if (!el) continue;
+        el.classList.add("bad");
+        el.after(Object.assign(document.createElement("span"), { className: "fix", textContent: "✏️ " + why }));
+        el.addEventListener("input", () => el.classList.remove("bad"), { once: true }); // เริ่มแก้แล้ว = เอากรอบแดงออก (เหตุผลยังอยู่ให้อ่าน)
+      }
+    };
+    const loadMine = async () => {
+      const r = await fetch(API + "/kento/my", { headers: authed() });
+      if (r.status === 401) return toLogin();
+      const mine = r.ok ? await r.json() : { status: "none" };
+      if (STATUS[mine.status]) return showStatus(mine.status, mine.call);
+      if (mine.status === "no") {
+        fill(mine.data, mine.feedback);
+        $("fix-note").textContent = mine.note ? "💬 " + mine.note : "";
+        $("fixbox").hidden = false;
+        $("send").textContent = "📨 ส่งใบสมัครใหม่";
+      } else if (mine.status === "gone") fill(mine.data);
+      show("form"); loadSlots();
+    };
     form.story.oninput = () => ($("story-n").textContent = form.story.value.trim().length);
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -152,16 +194,17 @@
       }
       const body = Object.fromEntries(new FormData(form));
       body.agree = form.agree.checked;
+      const label = $("send").textContent;
       $("send").disabled = true; $("send").textContent = "⏳ กำลังส่ง…";
       try {
         const r = await fetch(API + "/kento/apply", { method: "POST", headers: { ...authed(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok) return show("done");
+        if (r.ok) { $("send").disabled = false; $("send").textContent = label; return show("done"); }
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
         if (j.slots) showSlots(j.slots);
         $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
       } catch { $("form-err").textContent = "❌ เชื่อมต่อไม่ได้ ลองใหม่อีกทีนะ"; }
-      $("send").disabled = false; $("send").textContent = "📨 ส่งใบสมัคร";
+      $("send").disabled = false; $("send").textContent = label;
     };
   </script>
 </body>

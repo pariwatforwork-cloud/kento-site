@@ -95,3 +95,10 @@ footer {
 }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } body::before { width: 48px; height: 48px; top: 24px; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* ใบสมัครไม่ผ่าน: กล่องแจ้ง + กรอบแดงช่องที่ต้องแก้ */
+.fixbox { margin: 14px 0 0; padding: 10px 14px; color: #5a0000; background: #ffdcdc; border: 3px solid #a00000; }
+.fixbox p { margin: 4px 0 0; }
+input.bad, select.bad, textarea.bad { border-color: #ff3b3b; box-shadow: 0 0 0 3px #ff3b3b66; }
+.fix { display: block; margin-top: 4px; color: #a00000; font-size: .92rem; white-space: pre-line; }
+.st-extra { display: block; margin-top: 10px; font-weight: 700; white-space: pre-line; }
