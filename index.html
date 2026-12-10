@@ -44,7 +44,7 @@
       <h2>🪪 ข้อมูลตัวละคร</h2>
       <div class="row">
         <label>ชื่อตัวละคร<input name="charName" maxlength="60" required placeholder="ชื่อ-นามสกุลตัวละคร"></label>
-        <label>อายุตัวละคร<input name="charAge" maxlength="20" required placeholder="เช่น 17"></label>
+        <label>อายุตัวละคร <small>(18 ปีขึ้นไป)</small><input name="charAge" type="number" min="18" max="9999" step="1" inputmode="numeric" required placeholder="เช่น 18"></label>
       </div>
       <div class="row">
         <label>มาจากที่ไหน<input name="from" maxlength="100" required placeholder="บ้านเกิด / เมือง / โรงเรียนเก่า"></label>
@@ -147,6 +147,7 @@
       if (bad) {
         bad.focus();
         return ($("form-err").textContent = bad.type === "checkbox" ? "ต้องกดยอมรับกฎก่อนนะ"
+          : bad.name === "charAge" && !bad.validity.valueMissing ? "ตัวละครต้องอายุ 18 ปีขึ้นไป (ใส่เป็นตัวเลข)"
           : bad.name === "story" && bad.value ? "เนื้อเรื่องตัวละครต้องยาวอย่างน้อย 50 ตัวอักษร" : "กรอกช่องนี้ให้ครบก่อนนะ");
       }
       const body = Object.fromEntries(new FormData(form));
