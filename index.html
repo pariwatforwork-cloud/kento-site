@@ -128,10 +128,21 @@
     if (!localStorage.getItem(KEY)) show("login");
     else fetch(API + "/auth/me", { headers: authed() })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; show("form"); })
+      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; show("form"); loadSlots(); })
       .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
 
     const form = $("step-form");
+    // ที่ว่างของกลุ่มที่จำกัดคน: เขียนต่อท้ายชื่อในเมนู เต็มแล้วเลือกไม่ได้
+    const showSlots = (slots) => {
+      for (const o of form.group.options) {
+        const s = slots?.[o.value];
+        if (!s) continue;
+        o.textContent = o.textContent.replace(/ · .*$/, "") + (s.left ? ` · เหลือ ${s.left}/${s.max} ที่` : ` · เต็มแล้ว (${s.max} คน)`);
+        o.disabled = !s.left;
+        if (o.disabled && o.selected) form.group.value = "";
+      }
+    };
+    const loadSlots = () => fetch(API + "/kento/slots").then((r) => r.ok && r.json()).then(showSlots).catch(() => {});
     form.story.oninput = () => ($("story-n").textContent = form.story.value.trim().length);
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -150,6 +161,7 @@
         const j = await r.json().catch(() => ({}));
         if (r.ok) return show("done");
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
+        if (j.slots) showSlots(j.slots);
         $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
       } catch { $("form-err").textContent = "❌ เชื่อมต่อไม่ได้ ลองใหม่อีกทีนะ"; }
       $("send").disabled = false; $("send").textContent = "📨 ส่งใบสมัคร";
