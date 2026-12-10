@@ -75,6 +75,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .rules summary { cursor: pointer; font-weight: 700; }
 .rules ul { margin: 8px 0; padding-left: 1.3em; font-family: "Kanit", system-ui, sans-serif; }
 .rules p { margin: 0; font-size: .92rem; }
+.rules h3 { margin: 12px 0 0; font-size: 1.05rem; color: #ffff55; }
+.rules .def { margin-top: 4px; font-family: "Kanit", system-ui, sans-serif; }
+.rules code { background: #0008; padding: 0 4px; font-family: inherit; }
 
 /* ปุ่มเขียวลายหิน กดแล้วยุบ */
 .btn {
