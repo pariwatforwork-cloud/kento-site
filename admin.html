@@ -104,7 +104,9 @@
         body.append(el("p", "muted", `Discord: ${a.name || "-"} · ID ${a.uid}`));
         const grid = el("dl", "grid");
         for (const [k, label] of FIELDS) grid.append(el("dt", null, label), el("dd", a.feedback?.[k] ? "bad" : null, a.data[k] || "-"));
-        body.append(grid, el("h4", a.feedback?.story ? "bad" : null, LABEL.story), el("p", "story", a.data.story));
+        const story = el("p", "story", /^https?:\/\/\S+$/.test(a.data.story) ? null : a.data.story);
+        if (!story.textContent) { const l = el("a", null, "🔗 " + a.data.story); l.href = a.data.story; l.target = "_blank"; l.rel = "noopener noreferrer"; story.append(l); }
+        body.append(grid, el("h4", a.feedback?.story ? "bad" : null, LABEL.story), story);
         if (a.call) body.append(el("p", "note", "📞 นัดสัมภาษณ์: " + a.call));
         if (a.note) body.append(el("p", "note no", "❌ เหตุผล: " + a.note));
         for (const [k, v] of Object.entries(a.feedback ?? {})) body.append(el("p", "note no", `✏️ ต้องแก้ ${LABEL[k] ?? k}: ${v}`));

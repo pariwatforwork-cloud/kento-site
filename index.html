@@ -70,8 +70,8 @@
         </label>
       </div>
       <label>นิสัย<textarea name="personality" maxlength="500" rows="2" required placeholder="เช่น ขี้อาย แต่ปกป้องเพื่อนสุดชีวิต"></textarea></label>
-      <label>📖 เนื้อเรื่องตัวละคร <small>(อย่างน้อย 50 ตัวอักษร · <span id="story-n">0</span>/2000)</small>
-        <textarea name="story" maxlength="2000" rows="8" required minlength="50" placeholder="ตัวละครเป็นใคร มีอดีตยังไง ทำไมถึงมาอยู่ KENTO ACADEMY อยากเป็นอะไรต่อไป"></textarea></label>
+      <label>📖 เนื้อเรื่องตัวละคร <small>(พิมพ์อย่างน้อย 50 ตัวอักษร หรือวางลิงก์ก็ได้ · <span id="story-n">0</span>/2000)</small>
+        <textarea name="story" maxlength="2000" rows="8" required placeholder="ตัวละครเป็นใคร มีอดีตยังไง ทำไมถึงมาอยู่ KENTO ACADEMY อยากเป็นอะไรต่อไป&#10;&#10;เขียนไว้ที่อื่นแล้ว วางลิงก์ได้เลย เช่น Google Docs / Canva (เปิดให้ทุกคนที่มีลิงก์ดูได้ด้วยนะ)"></textarea></label>
 
       <details class="rules">
         <summary>🚫 กฎของโปรเจค (กดอ่านก่อนนะ)</summary>
@@ -190,7 +190,13 @@
       } else if (mine.status === "gone") fill(mine.data);
       show("form"); loadSlots();
     };
-    form.story.oninput = () => ($("story-n").textContent = form.story.value.trim().length);
+    // เนื้อเรื่อง = พิมพ์ 50 ตัวขึ้นไป หรือลิงก์เดียว (Google Docs / Canva ฯลฯ)
+    const STORY_LINK = /^https?:\/\/\S+$/;
+    form.story.oninput = () => {
+      const v = form.story.value.trim();
+      $("story-n").textContent = v.length;
+      form.story.setCustomValidity(v && v.length < 50 && !STORY_LINK.test(v) ? "short" : "");
+    };
     form.onsubmit = async (e) => {
       e.preventDefault();
       $("form-err").textContent = "";
@@ -199,7 +205,7 @@
         bad.focus();
         return ($("form-err").textContent = bad.type === "checkbox" ? "ต้องกดยอมรับกฎก่อนนะ"
           : bad.name === "charAge" && !bad.validity.valueMissing ? "ตัวละครต้องอายุ 18 ปีขึ้นไป (ใส่เป็นตัวเลข)"
-          : bad.name === "story" && bad.value ? "เนื้อเรื่องตัวละครต้องยาวอย่างน้อย 50 ตัวอักษร" : "กรอกช่องนี้ให้ครบก่อนนะ");
+          : bad.name === "story" && bad.value ? "เนื้อเรื่องตัวละครต้องยาวอย่างน้อย 50 ตัวอักษร หรือวางเป็นลิงก์ (ขึ้นต้น https://)" : "กรอกช่องนี้ให้ครบก่อนนะ");
       }
       const body = Object.fromEntries(new FormData(form));
       body.agree = form.agree.checked;
