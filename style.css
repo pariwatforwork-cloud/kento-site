@@ -29,11 +29,6 @@ a { color: #ffeb3b; }
   -webkit-text-stroke: 2px #222; paint-order: stroke fill;
 }
 .kicker { margin: 0 0 10px; color: #c6c6c6; text-shadow: 2px 2px 0 #000; }
-.tag {
-  display: inline-block; margin: 14px 0 0; color: #ffff55; text-shadow: 2px 2px 0 #3f3f15; font-weight: 700;
-  transform: rotate(-4deg); animation: splash .6s ease-in-out infinite alternate;
-}
-@keyframes splash { to { transform: rotate(-4deg) scale(1.05); } }
 
 /* หน้าต่าง GUI: กรอบนูน ขาวบนซ้าย เทาเข้มล่างขวา */
 .card {
@@ -99,4 +94,4 @@ footer {
   image-rendering: pixelated; border-top: 4px solid #111;
 }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } body::before { width: 48px; height: 48px; top: 24px; } }
-@media (prefers-reduced-motion: reduce) { .tag { animation: none; } .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
