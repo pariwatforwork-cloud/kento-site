@@ -143,5 +143,10 @@ input.bad, select.bad, textarea.bad { border-color: #ff3b3b; box-shadow: 0 0 0 3
 .note { margin: 6px 0; padding: 6px 10px; background: #e3f2ff; border-left: 4px solid #3f7fd0; white-space: pre-wrap; }
 .note.no { background: #ffe6e6; border-left-color: #d10000; }
 .app .bad { color: #b00000; }
+.bulk { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.bulk .check { margin: 0; }
+.btn.danger { font-size: 1rem; padding: 8px 16px; background-color: #b3261e; box-shadow: inset -3px -4px 0 #7a1712, inset 3px 3px 0 #e06a62; }
+.btn.danger:disabled { filter: grayscale(1) opacity(.6); cursor: not-allowed; }
+.app .pick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #b3261e; cursor: pointer; }
 .app .btn { margin-top: 8px; font-size: 1rem; text-decoration: none; }
 @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .grid dt { margin-top: 6px; } }
