@@ -103,6 +103,13 @@ footer {
 .fixbox p { margin: 4px 0 0; }
 input.bad, select.bad, textarea.bad { border-color: #ff3b3b; box-shadow: 0 0 0 3px #ff3b3b66; }
 .fix { display: block; margin-top: 4px; color: #a00000; font-size: .92rem; white-space: pre-line; }
+/* ยังไม่อยู่ในดิส: ปุ่มเข้าดิสตัวใหญ่ + ปุ่มส่งใหม่สีหิน */
+.btn.join { font-size: 1.25rem; padding: 14px 30px; margin: 6px 0 4px; text-decoration: none; animation: glow 1.6s ease-in-out infinite; }
+.btn.resend { font-size: 1rem; background-color: var(--stone); box-shadow: inset -3px -4px 0 var(--stone-dark), inset 3px 3px 0 #a8a8a8; }
+.bob { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+@keyframes glow { 50% { filter: brightness(1.15) drop-shadow(0 0 8px #8fce5f); } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .btn.join, .bob { animation: none; } }
 .st-extra { display: block; margin-top: 10px; font-weight: 700; white-space: pre-line; }
 
 /* เนื้อเรื่องโลก = หนังสือลายไม้ ใต้หัวเว็บ */

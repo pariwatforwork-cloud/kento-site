@@ -105,9 +105,18 @@
       <label class="check"><input type="checkbox" name="agree" required> อ่านและยอมรับกฎของโปรเจคแล้ว</label>
 
       <p class="err" id="form-err" role="alert"></p>
-      <a class="btn" id="join" href="https://discord.gg/fy3g9kM3vS" target="_blank" rel="noopener" hidden>💬 กดเข้าดิส KENTO ACADEMY ก่อน แล้วกลับมากดส่งอีกที</a>
       <button class="btn wide" id="send" type="submit">📨 ส่งใบสมัคร</button>
     </form>
+
+    <!-- ส่งไม่ได้เพราะยังไม่อยู่ในดิส: ฟอร์มแค่ซ่อนไว้ ข้อมูลที่กรอกยังอยู่ -->
+    <section class="card center" id="step-join" hidden>
+      <div class="big bob">🏯</div>
+      <h2>อีกนิดเดียว! เข้าดิสก่อนนะ</h2>
+      <p>ใบสมัครยัง<b>ไม่ได้ส่ง</b> เพราะบัญชีนี้ยังไม่อยู่ในดิส <b>KENTO ACADEMY</b><br>กดปุ่มด้านล่างเข้าดิส แล้วกลับมากดส่งอีกทีได้เลย</p>
+      <a class="btn join" href="https://discord.gg/fy3g9kM3vS" target="_blank" rel="noopener">💬 เข้าดิส KENTO ACADEMY</a>
+      <p><button class="btn resend" id="resend" type="button">✅ เข้าแล้ว ส่งใบสมัครอีกที</button></p>
+      <p class="muted">ข้อมูลที่กรอกไว้ยังอยู่ครบ ไม่ต้องกรอกใหม่น้า</p>
+    </section>
 
     <!-- 3) ส่งแล้ว -->
     <section class="card center" id="step-done" hidden>
@@ -123,7 +132,7 @@
   <script>
     const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
     const KEY = "ppSession", $ = (id) => document.getElementById(id);
-    const show = (step) => ["login", "form", "done"].forEach((s) => ($("step-" + s).hidden = s !== step));
+    const show = (step) => ["login", "form", "join", "done"].forEach((s) => ($("step-" + s).hidden = s !== step));
     const authed = () => ({ Authorization: "Bearer " + localStorage.getItem(KEY) });
     const toLogin = (msg = "") => { localStorage.removeItem(KEY); $("login-err").textContent = msg; show("login"); };
 
@@ -136,7 +145,8 @@
     }
 
     $("login").onclick = () => { location.href = API + "/auth/login?return=" + encodeURIComponent(location.origin + location.pathname); };
-    $("logout").onclick = () => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
+    $("resend").onclick = () => { show("form"); $("step-form").requestSubmit(); };
+    $("logout").onclick =() => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
 
     if (!localStorage.getItem(KEY)) show("login");
     else fetch(API + "/auth/me", { headers: authed() })
@@ -202,7 +212,7 @@
     };
     form.onsubmit = async (e) => {
       e.preventDefault();
-      $("form-err").textContent = ""; $("join").hidden = true;
+      $("form-err").textContent = "";
       const bad = [...form.elements].find((el) => el.willValidate && !el.checkValidity());
       if (bad) {
         bad.focus();
@@ -220,8 +230,8 @@
         if (r.ok) { $("send").disabled = false; $("send").textContent = label; return show("done"); }
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
         if (j.slots) showSlots(j.slots);
-        $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
-        $("join").hidden = !j.notMember;
+        if (j.notMember) show("join");
+        else $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
       } catch { $("form-err").textContent = "❌ เชื่อมต่อไม่ได้ ลองใหม่อีกทีนะ"; }
       $("send").disabled = false; $("send").textContent = label;
     };
