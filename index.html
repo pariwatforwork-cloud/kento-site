@@ -32,7 +32,7 @@
     <!-- 1) ยังไม่ล็อกอิน -->
     <section class="card center" id="step-login" hidden>
       <h2>👋 ล็อกอินด้วย Discord ก่อนนะ</h2>
-      <p>ใช้บัญชี Discord ที่อยู่ในดิส KENTO ACADEMY นะ<br>ผลการสมัครกับนัดสัมภาษณ์จะส่งไปทาง DM ของบัญชีนี้</p>
+      <p>ใช้บัญชี Discord ที่อยู่ในดิส KENTO ACADEMY นะ<br>ผลการสมัครกับนัดสัมภาษณ์จะส่งไปทาง DM ของบัญชีนี้<br>ยังไม่ได้เข้าดิส? <a href="https://discord.gg/fy3g9kM3vS" target="_blank" rel="noopener">กดเข้าดิส KENTO ACADEMY ตรงนี้</a></p>
       <button class="btn primary" id="login" type="button">💬 ล็อกอินด้วย Discord</button>
       <p class="err" id="login-err" role="alert"></p>
     </section>
@@ -105,6 +105,7 @@
       <label class="check"><input type="checkbox" name="agree" required> อ่านและยอมรับกฎของโปรเจคแล้ว</label>
 
       <p class="err" id="form-err" role="alert"></p>
+      <a class="btn" id="join" href="https://discord.gg/fy3g9kM3vS" target="_blank" rel="noopener" hidden>💬 กดเข้าดิส KENTO ACADEMY ก่อน แล้วกลับมากดส่งอีกที</a>
       <button class="btn wide" id="send" type="submit">📨 ส่งใบสมัคร</button>
     </form>
 
@@ -201,7 +202,7 @@
     };
     form.onsubmit = async (e) => {
       e.preventDefault();
-      $("form-err").textContent = "";
+      $("form-err").textContent = ""; $("join").hidden = true;
       const bad = [...form.elements].find((el) => el.willValidate && !el.checkValidity());
       if (bad) {
         bad.focus();
@@ -220,6 +221,7 @@
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
         if (j.slots) showSlots(j.slots);
         $("form-err").textContent = "❌ " + (j.error ?? "ส่งไม่สำเร็จ ลองใหม่อีกทีนะ");
+        $("join").hidden = !j.notMember;
       } catch { $("form-err").textContent = "❌ เชื่อมต่อไม่ได้ ลองใหม่อีกทีนะ"; }
       $("send").disabled = false; $("send").textContent = label;
     };
