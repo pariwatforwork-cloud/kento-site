@@ -146,6 +146,7 @@ input.bad, select.bad, textarea.bad { border-color: #ff4d4d; box-shadow: 0 0 0 3
 .s-call { background: #0c2a3a; color: #8fd3ff; border-color: #1d5470; }
 .s-ok { background: #0f2e17; color: #8be59e; border-color: #1f5a2d; }
 .s-no { background: #3a0f12; color: #ff9a9a; border-color: #7a1f25; }
+.s-edit { background: #2a2140; color: #c9b6ff; border-color: #4f3f7a; }
 .s-gone { background: #222; color: #aaa; border-color: #444; }
 .when { color: var(--muted); font-size: .85rem; }
 .app .body { padding: 6px 16px 16px; border-top: 1px solid var(--line); }

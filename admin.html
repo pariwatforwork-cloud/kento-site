@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body class="admin">
   <main>
@@ -135,6 +135,7 @@
         s.append(pick);
         if (a.avatar) { const img = el("img"); img.src = a.avatar; img.alt = ""; img.width = img.height = 32; s.append(img); }
         const t = el("span", "t"); t.append(el("b", null, a.data.charName), ` (${a.data.mc}) · ${a.data.group}`); s.append(t);
+        if (a.edited) s.append(el("span", "badge s-edit", "✏️ แก้แล้ว"));
         s.append(el("span", "badge s-" + a.status, `${icon} ${name}`), el("span", "when", new Date(a.at).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })));
         d.append(s);
         const body = el("div", "body");
