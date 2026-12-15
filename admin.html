@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="admin">
   <main>
@@ -158,25 +158,28 @@
       for (const [g, s] of Object.entries(slots ?? {})) box.append(el("div", "stat", `${g === "AKATSUKI" ? "🌀" : "🐉"} ${g}: เหลือ ${s.left}/${s.max} ที่`));
     }
     async function load() {
-      $("list-err").textContent = ""; $("reload").disabled = true;
+      $("list-err").textContent = "⏳ กำลังโหลดใบสมัคร…"; $("list-err").classList.add("loading"); $("reload").disabled = true;
       try {
         const r = await fetch(API + "/kento/admin", { headers: authed() });
         const d = await r.json().catch(() => ({}));
         if (r.status === 401) return toLogin();
         if (r.status === 403) { $("denied-msg").textContent = d.error ?? "บัญชีนี้ไม่มียศทีมงาน"; return show("denied"); }
         if (!r.ok) throw new Error(d.error ?? r.status);
-        apps = d.apps; for (const u of picked) if (!apps.some((a) => a.uid === u)) picked.delete(u); showSlots(d.slots); show("list"); render();
+        $("list-err").textContent = ""; apps = d.apps; for (const u of picked) if (!apps.some((a) => a.uid === u)) picked.delete(u); showSlots(d.slots); show("list"); render();
       } catch (e) { $("list-err").textContent = "โหลดไม่สำเร็จ: " + e.message; show("list"); }
-      finally { $("reload").disabled = false; }
+      finally { $("reload").disabled = false; $("list-err").classList.remove("loading"); }
     }
     $("reload").onclick = load;
     $("q").oninput = $("grp").onchange = render;
 
     if (!localStorage.getItem(KEY)) show("login");
-    else fetch(API + "/auth/me", { headers: authed() })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; return load(); })
-      .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
+    else { // เปิดกล่องรายการพร้อมข้อความกำลังโหลดทันที แล้วดึงชื่อเรากับใบสมัครไปพร้อมกัน ไม่ต้องรอกันทีละอย่าง
+      show("list"); load();
+      fetch(API + "/auth/me", { headers: authed() })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; })
+        .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
+    }
   </script>
 </body>
 </html>

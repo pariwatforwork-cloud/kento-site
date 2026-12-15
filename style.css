@@ -183,3 +183,4 @@ details[open]::details-content { height: auto; opacity: 1; }
   .hero, .lore, .card, .fixbox, .app { animation: none; } .leaving { transition: none; }
   details::details-content { transition: none; }
 }
+.err.loading { color: var(--muted); font-weight: 400; }
