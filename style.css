@@ -58,7 +58,7 @@ input, select, textarea {
   display: block; width: 100%; margin-top: 6px; padding: 10px 14px;
   font: 16px/1.5 var(--font); color: var(--text);
   background: #0d0c0c; border: 1px solid #3a3330; border-radius: 10px;
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color .3s ease, box-shadow .3s ease;
 }
 input::placeholder, textarea::placeholder { color: #6b645c; }
 select option { background: #1b1717; }
@@ -104,7 +104,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
   display: inline-block; padding: 11px 26px; cursor: pointer; font: 600 1.05rem var(--font); letter-spacing: .03em;
   color: #f3e2a8; background: linear-gradient(180deg, var(--red), var(--red-dark));
   border: 1px solid var(--gold); border-radius: 10px; text-decoration: none;
-  box-shadow: 0 6px 18px #a3191f44, inset 0 1px 0 #ffffff22; transition: filter .15s, transform .08s;
+  box-shadow: 0 6px 18px #a3191f44, inset 0 1px 0 #ffffff22; transition: filter .3s ease, transform .2s ease, box-shadow .3s ease;
 }
 .btn:hover:not(:disabled) { filter: brightness(1.18); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
@@ -167,17 +167,19 @@ input.bad, select.bad, textarea.bad { border-color: #ff4d4d; box-shadow: 0 0 0 3
 /* ===== การเคลื่อนไหว: กล่องที่โผล่ขึ้นมาค่อย ๆ เลื่อนขึ้น + กล่องพับกาง/หุบลื่น ๆ ===== */
 :root { interpolate-size: allow-keywords; } /* ให้ height: auto เลื่อนได้ (Chrome/Edge ใหม่) เบราว์เซอร์อื่นแค่เปิดทันทีเหมือนเดิม */
 html { scroll-behavior: smooth; }
-.hero, .lore, .card, .fixbox, .app { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+:root { --soft: cubic-bezier(.22, 1, .36, 1); } /* easeOutQuint: เริ่มเร็วแล้วค่อย ๆ ชะลอจนนิ่ง */
+.hero, .lore, .card, .fixbox, .app { animation: rise .8s var(--soft) backwards; } /* backwards: จบแล้วไม่ค้างค่า ให้ .leaving เฟดออกได้ */
+.leaving { opacity: 0; transform: translateY(-8px) scale(.99); filter: blur(4px); pointer-events: none; transition: opacity .28s ease, transform .28s ease, filter .28s ease; }
 .lore { animation-delay: .08s; }
 main > .card { animation-delay: .14s; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px) scale(.985); filter: blur(6px); } }
 details::details-content {
   height: 0; overflow: clip; opacity: 0;
-  transition: height .35s cubic-bezier(.2, .8, .2, 1), opacity .3s, content-visibility .35s allow-discrete;
+  transition: height .6s var(--soft), opacity .5s ease, content-visibility .6s allow-discrete;
 }
 details[open]::details-content { height: auto; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero, .lore, .card, .fixbox, .app { animation: none; }
+  .hero, .lore, .card, .fixbox, .app { animation: none; } .leaving { transition: none; }
   details::details-content { transition: none; }
 }

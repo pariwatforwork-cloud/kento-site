@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <main>
@@ -133,10 +133,18 @@
   <script>
     const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
     const KEY = "ppSession", $ = (id) => document.getElementById(id);
-    const show = (step) => {
-      ["login", "form", "join", "done"].forEach((s) => ($("step-" + s).hidden = s !== step));
-      const top = $("step-" + step).getBoundingClientRect().top;
-      if (top < 0) $("step-" + step).scrollIntoView({ block: "start" }); // ส่งฟอร์มยาว ๆ แล้วกล่องใหม่อยู่เหนือจอ: เลื่อนขึ้นไปหา
+    let leaveT;
+    const show = (step) => { // กล่องเดิมค่อย ๆ จางออกก่อน แล้วกล่องใหม่ค่อยลอยขึ้น (.leaving / @keyframes rise ใน style.css)
+      clearTimeout(leaveT);
+      const all = ["login", "form", "join", "done"], cur = all.find((s) => !$("step-" + s).hidden);
+      const swap = () => {
+        all.forEach((s) => { $("step-" + s).classList.remove("leaving"); $("step-" + s).hidden = s !== step; });
+        const top = $("step-" + step).getBoundingClientRect().top;
+        if (top < 0) $("step-" + step).scrollIntoView({ block: "start" }); // ส่งฟอร์มยาว ๆ แล้วกล่องใหม่อยู่เหนือจอ: เลื่อนขึ้นไปหา
+      };
+      if (!cur || cur === step || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+      $("step-" + cur).classList.add("leaving");
+      leaveT = setTimeout(swap, 280);
     };
     const authed = () => ({ Authorization: "Bearer " + localStorage.getItem(KEY) });
     const toLogin = (msg = "") => { localStorage.removeItem(KEY); $("login-err").textContent = msg; show("login"); };
