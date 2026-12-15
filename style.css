@@ -163,3 +163,21 @@ input.bad, select.bad, textarea.bad { border-color: #ff4d4d; box-shadow: 0 0 0 3
 .app .pick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--red); cursor: pointer; }
 .app .btn { margin-top: 10px; font-size: .95rem; padding: 8px 18px; }
 @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .grid dt { margin-top: 6px; } }
+
+/* ===== การเคลื่อนไหว: กล่องที่โผล่ขึ้นมาค่อย ๆ เลื่อนขึ้น + กล่องพับกาง/หุบลื่น ๆ ===== */
+:root { interpolate-size: allow-keywords; } /* ให้ height: auto เลื่อนได้ (Chrome/Edge ใหม่) เบราว์เซอร์อื่นแค่เปิดทันทีเหมือนเดิม */
+html { scroll-behavior: smooth; }
+.hero, .lore, .card, .fixbox, .app { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.lore { animation-delay: .08s; }
+main > .card { animation-delay: .14s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+details::details-content {
+  height: 0; overflow: clip; opacity: 0;
+  transition: height .35s cubic-bezier(.2, .8, .2, 1), opacity .3s, content-visibility .35s allow-discrete;
+}
+details[open]::details-content { height: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero, .lore, .card, .fixbox, .app { animation: none; }
+  details::details-content { transition: none; }
+}
