@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <main>
@@ -106,6 +106,7 @@
 
       <p class="err" id="form-err" role="alert"></p>
       <button class="btn wide" id="send" type="submit">📨 ส่งใบสมัคร</button>
+      <p class="center" id="edit-cancel" hidden><button class="link" type="button">↩ ไม่แก้แล้ว กลับไปหน้าสถานะ</button></p>
     </form>
 
     <!-- ส่งไม่ได้เพราะยังไม่อยู่ในดิส: ฟอร์มแค่ซ่อนไว้ ข้อมูลที่กรอกยังอยู่ -->
@@ -124,6 +125,7 @@
       <h2 id="st-title">ส่งใบสมัครแล้ว!</h2>
       <p id="st-body">รอทีมงานตรวจใบสมัครสักพักนะ ถ้าผ่านรอบแรกจะได้ยศ <b>⏳ รอสัมภาษณ์</b> และบอทจะ <b>DM Discord</b> นัดวัน-เวลาสัมภาษณ์ในห้องเสียง 🗣️ เรียกตัวคุย</p>
       <a class="btn join" href="https://discord.gg/fwvy7vHBDh" target="_blank" rel="noopener">💬 ไปที่ดิส KENTO ACADEMY</a>
+      <p><button class="btn resend" id="edit" type="button" hidden>✏️ แก้ใบสมัคร</button></p>
       <p class="muted">อย่าลืมเปิดรับข้อความส่วนตัวจากสมาชิกในเซิร์ฟไว้ด้วยน้า</p>
     </section>
   </main>
@@ -186,8 +188,10 @@
       call: ["📞", "ได้รับเรียกสัมภาษณ์แล้ว!", "เข้าห้องเสียง 🗣️ เรียกตัวคุย ในดิสตามวัน-เวลานัด (ดูใน DM จากบอทด้วยนะ)"],
       ok: ["🎉", "สัมภาษณ์ผ่านแล้ว!", "ยินดีต้อนรับเข้าโปรเจค KENTO ACADEMY เข้าไปดูห้องโปรเจคในดิสได้เลย"],
     };
+    let myData = null, editing = false; // ใบที่ยังรอตรวจ: แก้ได้เองจนกว่าทีมงานจะกด 📞 / ❌
     const showStatus = (st, extra = "") => {
       const [icon, title, body] = STATUS[st];
+      $("edit").hidden = st !== "pending" || !myData;
       $("st-icon").textContent = icon; $("st-title").textContent = title; $("st-body").textContent = body;
       if (extra) $("st-body").append(Object.assign(document.createElement("span"), { className: "st-extra", textContent: extra }));
       show("done");
@@ -207,6 +211,7 @@
       const r = await fetch(API + "/kento/my", { headers: authed() });
       if (r.status === 401) return toLogin();
       const mine = r.ok ? await r.json() : { status: "none" };
+      if (mine.status === "pending") myData = mine.data;
       if (STATUS[mine.status]) return showStatus(mine.status, mine.call);
       if (mine.status === "no") {
         fill(mine.data, mine.feedback);
@@ -216,6 +221,13 @@
       } else if (mine.status === "gone") fill(mine.data);
       show("form"); loadSlots();
     };
+    const setEditing = (on) => {
+      editing = on;
+      $("send").textContent = on ? "💾 บันทึกการแก้ไข" : "📨 ส่งใบสมัคร";
+      $("edit-cancel").hidden = !on;
+    };
+    $("edit").onclick = () => { fill(myData); form.agree.checked = true; setEditing(true); show("form"); loadSlots(); };
+    $("edit-cancel").querySelector("button").onclick = () => { setEditing(false); showStatus("pending"); };
     // เนื้อเรื่อง = พิมพ์ 50 ตัวขึ้นไป หรือลิงก์เดียว (Google Docs / Canva ฯลฯ)
     const STORY_LINK = /^https?:\/\/\S+$/;
     form.story.oninput = () => {
@@ -235,12 +247,17 @@
       }
       const body = Object.fromEntries(new FormData(form));
       body.agree = form.agree.checked;
+      if (editing) body.edit = true;
       const label = $("send").textContent;
       $("send").disabled = true; $("send").textContent = "⏳ กำลังส่ง…";
       try {
         const r = await fetch(API + "/kento/apply", { method: "POST", headers: { ...authed(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok) { $("send").disabled = false; $("send").textContent = label; return show("done"); }
+        if (r.ok) {
+          myData = body; $("send").disabled = false;
+          if (j.edited) { setEditing(false); return showStatus("pending", "✏️ บันทึกการแก้ไขแล้ว ทีมงานจะเห็นใบที่แก้ในดิสเลย"); }
+          $("send").textContent = label; $("edit").hidden = false; return show("done");
+        }
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
         if (j.slots) showSlots(j.slots);
         if (j.notMember) show("join");
