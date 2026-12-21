@@ -127,6 +127,7 @@
       <a class="btn join" href="https://discord.gg/fwvy7vHBDh" target="_blank" rel="noopener">💬 ไปที่ดิส KENTO ACADEMY</a>
       <p><button class="btn resend" id="edit" type="button" hidden>✏️ แก้ใบสมัคร</button></p>
       <p class="muted">อย่าลืมเปิดรับข้อความส่วนตัวจากสมาชิกในเซิร์ฟไว้ด้วยน้า</p>
+      <p class="muted">ล็อกอินเป็น <b id="st-me"></b> · <button class="link" id="logout2" type="button">ไม่ใช่ฉัน</button></p>
     </section>
   </main>
 
@@ -161,12 +162,13 @@
 
     $("login").onclick = () => { location.href = API + "/auth/login?return=" + encodeURIComponent(location.origin + location.pathname); };
     $("resend").onclick = () => { show("form"); $("step-form").requestSubmit(); };
+    $("logout2").onclick = () => $("logout").click();
     $("logout").onclick =() => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
 
     if (!localStorage.getItem(KEY)) show("login");
     else fetch(API + "/auth/me", { headers: authed() })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((me) => { $("me-name").textContent = me.name; $("me-avatar").src = me.avatar; return loadMine(); })
+      .then((me) => { $("me-name").textContent = $("st-me").textContent = me.name; $("me-avatar").src = me.avatar; return loadMine(); })
       .catch((s) => toLogin(s === 401 ? "" : "เชื่อมต่อไม่ได้ ลองรีเฟรชหน้าอีกทีนะ"));
 
     const form = $("step-form");
@@ -188,10 +190,11 @@
       call: ["📞", "ได้รับเรียกสัมภาษณ์แล้ว!", "เข้าห้องเสียง 🗣️ เรียกตัวคุย ในดิสตามวัน-เวลานัด (ดูใน DM จากบอทด้วยนะ)"],
       ok: ["🎉", "สัมภาษณ์ผ่านแล้ว!", "ยินดีต้อนรับเข้าโปรเจค KENTO ACADEMY เข้าไปดูห้องโปรเจคในดิสได้เลย"],
     };
-    let myData = null, editing = false; // ใบที่ยังรอตรวจ: แก้ได้เองจนกว่าทีมงานจะกด 📞 / ❌
+    let myData = null, myStatus = "pending", editing = false; // รอตรวจ / เรียกสัมภาษณ์ / ผ่านแล้ว = แก้ใบเองได้ (ไม่ผ่าน = ส่งใบใหม่)
     const showStatus = (st, extra = "") => {
       const [icon, title, body] = STATUS[st];
-      $("edit").hidden = st !== "pending" || !myData;
+      myStatus = st;
+      $("edit").hidden = !myData;
       $("st-icon").textContent = icon; $("st-title").textContent = title; $("st-body").textContent = body;
       if (extra) $("st-body").append(Object.assign(document.createElement("span"), { className: "st-extra", textContent: extra }));
       show("done");
@@ -211,7 +214,7 @@
       const r = await fetch(API + "/kento/my", { headers: authed() });
       if (r.status === 401) return toLogin();
       const mine = r.ok ? await r.json() : { status: "none" };
-      if (mine.status === "pending") myData = mine.data;
+      if (STATUS[mine.status]) myData = mine.data;
       if (STATUS[mine.status]) return showStatus(mine.status, mine.call);
       if (mine.status === "no") {
         fill(mine.data, mine.feedback);
@@ -227,7 +230,7 @@
       $("edit-cancel").hidden = !on;
     };
     $("edit").onclick = () => { fill(myData); form.agree.checked = true; setEditing(true); show("form"); loadSlots(); };
-    $("edit-cancel").querySelector("button").onclick = () => { setEditing(false); showStatus("pending"); };
+    $("edit-cancel").querySelector("button").onclick = () => { setEditing(false); showStatus(myStatus); };
     // เนื้อเรื่อง = พิมพ์ 50 ตัวขึ้นไป หรือลิงก์เดียว (Google Docs / Canva ฯลฯ)
     const STORY_LINK = /^https?:\/\/\S+$/;
     form.story.oninput = () => {
@@ -255,7 +258,7 @@
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
           myData = body; $("send").disabled = false;
-          if (j.edited) { setEditing(false); return showStatus("pending", "✏️ บันทึกการแก้ไขแล้ว ทีมงานจะเห็นใบที่แก้ในดิสเลย"); }
+          if (j.edited) { setEditing(false); return showStatus(myStatus, "✏️ บันทึกการแก้ไขแล้ว ทีมงานจะเห็นใบที่แก้ในดิสเลย"); }
           $("send").textContent = label; $("edit").hidden = false; return show("done");
         }
         if (j.login) return toLogin("ล็อกอินหมดอายุ ล็อกอินใหม่อีกครั้งนะ");
