@@ -47,17 +47,13 @@
         <input id="q" type="search" placeholder="🔎 ค้นหา ชื่อในเกม / ตัวละคร / Discord">
         <select id="grp"><option value="">ทุกกลุ่ม</option><option>AKATSUKI</option><option>KOKURYU</option></select>
       </div>
-      <p class="muted">ตัดสินใบสมัคร (📞 เรียกสัมภาษณ์ / ✅ ผ่าน / ❌ ไม่ผ่าน) กดปุ่มที่การ์ดในห้อง 📥・ใบสมัคร ในดิส · กด "เปิดการ์ดในดิส" ได้เลย</p>
+      <p class="muted">🔒 ปิดรับสมัครแล้ว หน้านี้ดูได้อย่างเดียว · กด "เปิดการ์ดในดิส" ในแต่ละใบเพื่อไปที่การ์ด</p>
       <p class="err" id="list-err" role="alert"></p>
-      <div class="bulk">
-        <label class="check"><input type="checkbox" id="pick-all"> เลือกทั้งหมดในหน้านี้</label>
-        <button class="btn danger" id="del" type="button" disabled>🗑️ ลบที่เลือก (0)</button>
-      </div>
       <div id="list"></div>
     </section>
   </main>
 
-  <footer>✿ KENTO ACADEMY ✦ <a href="./">หน้าสมัคร</a> ✿</footer>
+  <footer>✿ KENTO ACADEMY ✦ <a href="./">หน้าเว็บ</a> ✿</footer>
 
   <script>
     const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
@@ -92,24 +88,6 @@
       ["from", "🏠 มาจากที่ไหน"], ["group", "⚔️ กลุ่ม"], ["personality", "💭 นิสัย"], ["exp", "🎭 เคยเล่นโรลเพลย์"]];
     const LABEL = Object.fromEntries([...FIELDS, ["story", "📖 เนื้อเรื่องตัวละคร"]]);
     let apps = [], tab = "pending", shown = [];
-    const picked = new Set(); // uid ที่ติ๊กไว้ลบ
-    const syncPick = () => {
-      $("del").textContent = `🗑️ ลบที่เลือก (${picked.size})`; $("del").disabled = !picked.size;
-      $("pick-all").checked = shown.length > 0 && shown.every((a) => picked.has(a.uid));
-    };
-    $("pick-all").onchange = (e) => { for (const a of shown) e.target.checked ? picked.add(a.uid) : picked.delete(a.uid); render(); };
-    $("del").onclick = async () => {
-      const names = apps.filter((a) => picked.has(a.uid)).map((a) => `• ${a.data.charName} (${a.data.mc})`).join("\n");
-      if (!confirm(`ลบใบสมัคร ${picked.size} ใบนี้ถาวร? การ์ดในห้อง 📥・ใบสมัคร จะถูกลบด้วย และคนนั้นจะสมัครใหม่ได้\n\n${names}`)) return;
-      $("del").disabled = true; $("list-err").textContent = "";
-      try {
-        const r = await fetch(API + "/kento/delete", { method: "POST", headers: { ...authed(), "Content-Type": "application/json" }, body: JSON.stringify({ uids: [...picked] }) });
-        const d = await r.json().catch(() => ({}));
-        if (r.status === 401) return toLogin();
-        if (!r.ok) throw new Error(d.error ?? r.status);
-        picked.clear(); await load();
-      } catch (e) { $("list-err").textContent = "ลบไม่สำเร็จ: " + e.message; syncPick(); }
-    };
 
     function render() {
       const q = $("q").value.trim().toLowerCase(), grp = $("grp").value;
@@ -129,10 +107,6 @@
         const [icon, name] = STATUS[a.status] ?? ["❔", a.status];
         const d = el("details", "app");
         const s = el("summary");
-        const pick = el("input", "pick"); pick.type = "checkbox"; pick.checked = picked.has(a.uid);
-        pick.setAttribute("aria-label", "เลือก " + a.data.charName);
-        pick.onchange = () => { pick.checked ? picked.add(a.uid) : picked.delete(a.uid); syncPick(); };
-        s.append(pick);
         if (a.avatar) { const img = el("img"); img.src = a.avatar; img.alt = ""; img.width = img.height = 32; s.append(img); }
         const t = el("span", "t"); t.append(el("b", null, a.data.charName), ` (${a.data.mc}) · ${a.data.group}`); s.append(t);
         if (a.edited) s.append(el("span", "badge s-edit", "✏️ แก้แล้ว"));
@@ -152,7 +126,6 @@
         d.append(body);
         list.append(d);
       }
-      syncPick();
     }
     function showSlots(slots) {
       const box = $("slots"); box.replaceChildren();
@@ -166,7 +139,7 @@
         if (r.status === 401) return toLogin();
         if (r.status === 403) { $("denied-msg").textContent = d.error ?? "บัญชีนี้ไม่มียศทีมงาน"; return show("denied"); }
         if (!r.ok) throw new Error(d.error ?? r.status);
-        $("list-err").textContent = ""; apps = d.apps; for (const u of picked) if (!apps.some((a) => a.uid === u)) picked.delete(u); showSlots(d.slots); show("list"); render();
+        $("list-err").textContent = ""; apps = d.apps; showSlots(d.slots); show("list"); render();
       } catch (e) { $("list-err").textContent = "โหลดไม่สำเร็จ: " + e.message; show("list"); }
       finally { $("reload").disabled = false; $("list-err").classList.remove("loading"); }
     }

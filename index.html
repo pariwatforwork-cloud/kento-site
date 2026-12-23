@@ -4,9 +4,9 @@
 <script>if (location.protocol === "http:" && location.hostname !== "localhost") location.replace("https:" + location.href.slice(5))</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>สมัครเข้าโปรเจค KENTO ACADEMY</title>
-  <meta name="description" content="กรอกใบสมัครเข้าโปรเจคโรลเพลย์ KENTO ACADEMY รอทีมงานอนุมัติแล้วรับยศสอบผ่านในดิสคอร์ด">
-  <meta property="og:title" content="สมัครเข้าโปรเจค KENTO ACADEMY">
+  <title>KENTO ACADEMY · ปิดรับสมัครแล้ว</title>
+  <meta name="description" content="โปรเจคโรลเพลย์ KENTO ACADEMY ปิดรับสมัครแล้ว">
+  <meta property="og:title" content="KENTO ACADEMY · ปิดรับสมัครแล้ว">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,14 @@
       <p>ภายในโรงเรียนนี้จะเกิดอะไรขึ้น? การทรยศ การทิ้งศักดิ์ศรี หรือจะเป็นแค่ไอ้พวกขี้แพ้?</p>
       <p>โรงเรียน Kento Academy ขอต้อนรับเหล่าผู้คน ที่อยากจะก้าวเข้าสู่โลกแห่งการต่อสู้ อนาคตทั้งหมดขึ้นอยู่กับพวกเธอแล้ว อยากจะมีอำนาจ ผู้คนเคารพ หรือ <b class="die">ตาย?</b> ที่นี่ยินดีต้อนรับเสมอ.</p>
     </details>
+
+    <!-- ปิดรับสมัคร (OPEN = false ในสคริปต์ด้านล่าง) -->
+    <section class="card center" id="step-closed" hidden>
+      <div class="big">🏯</div>
+      <h2>ปิดรับสมัครแล้ว</h2>
+      <p>ขอบคุณทุกคนที่สนใจเข้าโปรเจค <b>KENTO ACADEMY</b> นะ<br>คนที่ส่งใบสมัครไว้แล้ว รอผลทาง DM Discord ได้เลย</p>
+      <a class="btn join" href="https://discord.gg/fwvy7vHBDh" target="_blank" rel="noopener">💬 ไปที่ดิส KENTO ACADEMY</a>
+    </section>
 
     <!-- 1) ยังไม่ล็อกอิน -->
     <section class="card center" id="step-login" hidden>
@@ -136,10 +144,11 @@
   <script>
     const API = location.hostname === "localhost" ? "http://127.0.0.1:8790" : "https://phuakphi-api.phuakphi.workers.dev";
     const KEY = "ppSession", $ = (id) => document.getElementById(id);
+    const OPEN = false; // เปิดรับสมัครอีกครั้ง: เปลี่ยนเป็น true + KENTO_OPEN = "1" ใน youtube-site/api/wrangler.toml แล้ว deploy + แก้ title ด้านบน
     let leaveT;
     const show = (step) => { // กล่องเดิมค่อย ๆ จางออกก่อน แล้วกล่องใหม่ค่อยลอยขึ้น (.leaving / @keyframes rise ใน style.css)
       clearTimeout(leaveT);
-      const all = ["login", "form", "join", "done"], cur = all.find((s) => !$("step-" + s).hidden);
+      const all = ["closed", "login", "form", "join", "done"], cur = all.find((s) => !$("step-" + s).hidden);
       const swap = () => {
         all.forEach((s) => { $("step-" + s).classList.remove("leaving"); $("step-" + s).hidden = s !== step; });
         const top = $("step-" + step).getBoundingClientRect().top;
@@ -165,7 +174,8 @@
     $("logout2").onclick = () => $("logout").click();
     $("logout").onclick =() => { fetch(API + "/auth/logout", { method: "POST", headers: authed() }).catch(() => {}); toLogin(); };
 
-    if (!localStorage.getItem(KEY)) show("login");
+    if (!OPEN) show("closed");
+    else if (!localStorage.getItem(KEY)) show("login");
     else fetch(API + "/auth/me", { headers: authed() })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((me) => { $("me-name").textContent = $("st-me").textContent = me.name; $("me-avatar").src = me.avatar; return loadMine(); })
