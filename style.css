@@ -27,6 +27,23 @@ a { color: var(--gold-soft); }
   text-shadow: 0 0 24px #c9a22744;
 }
 .hero .logo { display: block; width: min(100%, 520px); height: auto; margin: 0 auto; filter: drop-shadow(0 0 18px #ff2a3a55) drop-shadow(0 8px 18px #000c); }
+/* โลโก้ขยับ วนรอบละ 6 วิ: แสงแดงเต้น -> แสงวาบกวาดผ่าน -> เส้นดาบฟัน โลโก้แยกสองซีกแล้วประกบกลับ (.logo = ซีกล่าง .cut = ซีกบน) */
+.logo-fx { position: relative; display: block; width: min(100%, 520px); margin: 0 auto; }
+.logo-fx > * { animation: 6s infinite; }
+.logo-fx .logo { position: relative; width: 100%; clip-path: polygon(-10% 83%, 110% 15.6%, 110% 120%, -10% 120%); animation-name: cut-low; }
+.logo-fx i { position: absolute; inset: 0; pointer-events: none; }
+.logo-fx .cut { background: url(logo.webp) center/100% 100%; filter: drop-shadow(0 0 18px #ff2a3a55) drop-shadow(0 8px 18px #000c); clip-path: polygon(-10% -20%, 110% -20%, 110% 15.8%, -10% 83.2%); animation-name: cut-up; }
+.logo-fx::before { content: ""; position: absolute; inset: 0; background: url(logo.webp) center/100% 100%; filter: sepia(1) hue-rotate(-55deg) saturate(9) blur(14px); opacity: .35; animation: beat 6s infinite; }
+.logo-fx::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-mask: url(logo.webp) center/100% 100%; mask: url(logo.webp) center/100% 100%;
+  background: linear-gradient(110deg, transparent 44%, #ffd9a0aa 48%, #fff 50%, #ffd9a0aa 52%, transparent 56%) 90% 0/300% 100% no-repeat; animation: shine 6s linear infinite;
+}
+.logo-fx .slash { inset: 49% -5% auto; z-index: 2; height: 3px; border-radius: 50%; background: linear-gradient(90deg, transparent, #ffb3a0 20%, #fff 50%, #ffb3a0 80%, transparent); box-shadow: 0 0 14px 2px #ff3a3a, 0 0 40px 6px #ff2a3a88; rotate: -14.6deg; opacity: 0; animation-name: slash; }
+@keyframes beat { 0%, 24%, 60%, 100% { opacity: .35; } 8%, 18% { opacity: .8; } 13% { opacity: .45; } 70% { opacity: 1; } 82% { opacity: .5; } }
+@keyframes shine { 0%, 28% { background-position: 90% 0; } 48%, 100% { background-position: 10% 0; } }
+@keyframes slash { 0%, 65% { opacity: 0; clip-path: inset(-60px 100% -60px 0); } 66% { opacity: 1; } 69% { opacity: 1; clip-path: inset(-60px 0); } 76%, 100% { opacity: 0; clip-path: inset(-60px 0 -60px 100%); } }
+@keyframes cut-up { 0%, 68%, 86%, 100% { transform: none; } 71%, 78% { transform: translate(10px, -5px); } }
+@keyframes cut-low { 0%, 68%, 86%, 100% { transform: none; } 71%, 78% { transform: translate(-10px, 5px); } }
 .hero::after {
   content: "◆"; display: block; width: min(70%, 360px); margin: 18px auto 0; font-size: .7rem; line-height: 1; color: var(--gold);
   background: linear-gradient(90deg, transparent, var(--line-strong) 20% 44%, transparent 44% 56%, var(--line-strong) 56% 80%, transparent) center/100% 1px no-repeat;
@@ -181,7 +198,7 @@ details::details-content {
 details[open]::details-content { height: auto; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero, .lore, .card, .fixbox, .app { animation: none; } .leaving { transition: none; }
+  .hero, .lore, .card, .fixbox, .app, .logo-fx > *, .logo-fx::before, .logo-fx::after { animation: none; } .leaving { transition: none; }
   details::details-content { transition: none; }
 }
 .err.loading { color: var(--muted); font-weight: 400; }
